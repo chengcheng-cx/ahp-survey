@@ -1,0 +1,796 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-TW">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>集合住宅之韌性指標評估｜AHP 專家問卷</title>
+<style>
+:root{
+  --ink:#1d1d1b; --ink-2:#4a4a46; --ink-3:#7a7a74;
+  --paper:#ffffff; --desk:#e7e5df; --rule:#3b3b38; --rule-soft:#c9c7c0;
+  --head:#e3e3e1; --mid:#efefed; --hover:#f3f1ea;
+  --ok:#2f6f45; --ok-bg:#e8f2eb; --warn:#8a5a00; --warn-bg:#fff3d4; --bad:#9b2c2c; --bad-bg:#fbe9e7;
+  --accent:#23395d;
+  --serif:"Times New Roman","Noto Serif TC","PMingLiU","新細明體","Songti TC",serif;
+  --kai:"DFKai-SB","BiauKai","標楷體","Kaiti TC","Noto Serif TC",serif;
+  --sans:"Microsoft JhengHei","PingFang TC","Noto Sans TC",system-ui,sans-serif;
+}
+*{box-sizing:border-box}
+html{scroll-padding-top:72px}
+body{margin:0;background:var(--desk);color:var(--ink);font-family:var(--serif);font-size:16px;line-height:1.75;-webkit-text-size-adjust:100%}
+
+/* ---------- top bar ---------- */
+.bar{position:sticky;top:0;z-index:20;background:#2b2b29;color:#f4f3ef;font-family:var(--sans);font-size:13.5px}
+.bar-in{max-width:1180px;margin:0 auto;display:flex;align-items:center;gap:14px;padding:9px 16px}
+.bar b{font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.prog{flex:1;min-width:80px;height:6px;background:#55554f;border-radius:3px;overflow:hidden}
+.prog i{display:block;height:100%;width:0;background:#e9e4d4;transition:width .25s}
+.bar .cnt{white-space:nowrap;font-variant-numeric:tabular-nums}
+.btn{font-family:var(--sans);font-size:13.5px;border:1px solid #8d8b84;background:transparent;color:inherit;border-radius:6px;padding:5px 11px;cursor:pointer;white-space:nowrap}
+.btn:hover{background:rgba(255,255,255,.1)}
+.btn.solid{background:var(--accent);border-color:var(--accent);color:#fff}
+.btn.solid:hover{background:#1a2c49}
+.btn.light{border-color:var(--rule-soft);color:var(--ink)}
+.btn.light:hover{background:var(--hover)}
+.saved{color:#bdbab0;white-space:nowrap}
+
+/* ---------- layout ---------- */
+.wrap{max-width:1180px;margin:0 auto;display:flex;gap:28px;padding:26px 16px 60px;align-items:flex-start}
+nav.toc{position:sticky;top:70px;width:220px;flex:none;font-family:var(--sans);font-size:13px;line-height:1.5}
+nav.toc a{display:flex;justify-content:space-between;gap:8px;color:var(--ink-2);text-decoration:none;padding:5px 8px;border-radius:5px}
+nav.toc a:hover{background:rgba(0,0,0,.05)}
+nav.toc a.sub{padding-left:20px}
+nav.toc .n{font-variant-numeric:tabular-nums;color:var(--ink-3);white-space:nowrap}
+nav.toc .n.done{color:var(--ok)}
+nav.toc .n.warn{color:var(--warn)}
+nav.toc h4{margin:14px 8px 4px;font-size:12px;color:var(--ink-3);font-weight:600;letter-spacing:.04em}
+nav.toc .tips{margin:16px 8px 0;font-size:12px;color:var(--ink-3)}
+main{flex:1;min-width:0}
+@media (max-width:1060px){nav.toc{display:none}}
+
+/* ---------- paper pages ---------- */
+.page{background:var(--paper);max-width:860px;margin:0 auto 26px;padding:64px 72px 54px;box-shadow:0 1px 3px rgba(0,0,0,.12),0 8px 24px rgba(0,0,0,.06);position:relative}
+.pfoot{text-align:center;font-size:12.5px;color:var(--ink-3);margin-top:40px}
+@media (max-width:760px){.page{padding:34px 18px 30px}body{font-size:15px}}
+
+h1,h2,h3,h4{font-family:var(--kai);color:var(--ink);font-weight:700;line-height:1.45}
+.cover{text-align:center;padding-top:30px}
+.cover .org{font-size:17px;letter-spacing:.08em;color:var(--ink-2)}
+.cover h1{font-size:30px;margin:26px 0 6px;letter-spacing:.06em}
+.cover .sub{font-size:21px;font-family:var(--kai);margin:0 0 34px}
+h2.ch{font-size:23px;margin:0 0 18px;padding-bottom:8px;border-bottom:1.5px solid var(--rule)}
+h2.sec{font-size:21px;margin:0 0 14px}
+h3{font-size:18px;margin:28px 0 10px}
+h3 u{text-underline-offset:4px}
+h4{font-size:16.5px;margin:22px 0 8px}
+p{margin:0 0 12px;text-align:justify}
+.lead{text-indent:2em}
+.muted{color:var(--ink-2)}
+.small{font-size:14px}
+.sign{text-align:right;margin-top:22px;line-height:1.9}
+.hl{font-weight:700}
+
+/* generic bordered table */
+table{border-collapse:collapse;width:100%}
+.grid th,.grid td{border:1px solid var(--rule);padding:6px 9px;vertical-align:middle;font-size:15px}
+.grid th{background:var(--head);font-family:var(--kai);font-weight:700;text-align:center}
+.grid td.c{text-align:center}
+.grid td.code{text-align:center;white-space:nowrap;line-height:1.45}
+.grid td.code small{display:block;font-size:14px}
+.tbl-wrap{overflow-x:auto;-webkit-overflow-scrolling:touch;margin:6px 0 4px}
+@media (max-width:620px){
+  .grid th,.grid td{padding:5px 5px;font-size:13px}
+  .grid td.code{white-space:normal;word-break:break-all}
+  .grid td.code small{font-size:12px}
+  .bar b,.saved{display:none}
+}
+
+/* hierarchy figure */
+.hier{margin:10px 0 18px;font-family:var(--sans);font-size:13px;line-height:1.45}
+.hier .goal{margin:0 auto;width:max-content;max-width:100%;border:1.5px solid var(--rule);padding:8px 18px;font-weight:700;font-size:14.5px;background:var(--head);text-align:center}
+.hier .stem{width:1.5px;height:16px;background:var(--rule);margin:0 auto}
+.hier .cols{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;border-top:1.5px solid var(--rule);padding-top:16px;position:relative}
+.hier .col{position:relative}
+.hier .col:before{content:"";position:absolute;top:-16px;left:50%;width:1.5px;height:16px;background:var(--rule)}
+.hier .r{border:1.5px solid var(--rule);padding:6px 6px;text-align:center;font-weight:700;background:#f6f6f4}
+.hier .r small{display:block;font-weight:400;color:var(--ink-2);font-size:11.5px}
+.hier .ind{border:1px solid var(--rule-soft);margin-top:7px;padding:5px 7px}
+.hier .ind b{display:block;font-size:12.5px}
+.hier .ind span{display:block;color:var(--ink-2);font-size:11.5px}
+@media (max-width:760px){.hier .cols{grid-template-columns:1fr 1fr}.hier .col:before{display:none}}
+
+/* form */
+.form{display:grid;grid-template-columns:7.5em 1fr;gap:10px 12px;align-items:center;font-size:15.5px}
+.form label.l{font-family:var(--kai);font-weight:700}
+.form input[type=text],.form select,textarea{font:inherit;font-size:15px;border:none;border-bottom:1px solid var(--rule);padding:4px 2px;background:transparent;width:100%;max-width:420px;color:var(--ink)}
+.form input[type=text]:focus,.form select:focus,textarea:focus{outline:none;border-bottom:2px solid var(--accent)}
+.chk{display:flex;flex-wrap:wrap;gap:4px 16px}
+.chk label{white-space:nowrap;cursor:pointer}
+.chk input{margin-right:4px}
+.chk input[type=text]{width:9em;display:inline-block}
+.req{color:var(--bad);font-size:13px;margin-left:2px}
+.miss{background:var(--bad-bg)}
+textarea{border:1px solid var(--rule);max-width:none;min-height:110px;padding:8px}
+@media (max-width:560px){.form{grid-template-columns:1fr;gap:2px}.form label.l{margin-top:10px}}
+
+/* scale legend */
+.scale td,.scale th{font-size:14.5px}
+
+/* ---------- ranking ---------- */
+.rank{display:flex;flex-wrap:wrap;align-items:center;gap:6px 6px;background:var(--head);padding:7px 10px;margin:4px 0 8px;font-size:15px}
+.rank select{font:inherit;font-size:14.5px;border:1px solid #9a9890;background:#fff;padding:3px 4px;border-radius:3px;max-width:100%}
+.rank select.dup{border-color:var(--bad);background:var(--bad-bg)}
+.rank .ge{font-weight:700}
+.rank .rk-tail{color:var(--ink-2);font-size:14px}
+.rank-msg{font-family:var(--sans);font-size:12.5px;color:var(--bad);margin:-4px 0 8px}
+
+/* ---------- comparison table ---------- */
+table.cmp{table-layout:fixed;min-width:560px}
+table.cmp th,table.cmp td{border:1px solid var(--rule);text-align:center;padding:0}
+table.cmp thead th{background:var(--head);font-family:var(--kai);font-weight:700;font-size:14.5px}
+table.cmp thead tr:first-child th{padding:5px 4px}
+col.c-nm{width:23%}
+col.c-sc{width:6%}
+table.cmp th.sc{vertical-align:bottom;padding:8px 0 6px}
+.vt{display:block;writing-mode:vertical-rl;text-orientation:upright;margin:0 auto 8px;letter-spacing:.12em;line-height:1;font-size:14.5px}
+.ratio{display:block;font-family:var(--serif);font-weight:400;font-size:13px;white-space:nowrap}
+table.cmp th.mid,table.cmp td.mid{background:var(--mid)}
+table.cmp td.nm{text-align:left;padding:7px 9px;font-size:15px;line-height:1.4;font-family:var(--kai);font-weight:700}
+table.cmp td.nm .id{font-family:var(--serif);font-weight:400;margin-right:4px}
+table.cmp td.sc label{display:flex;align-items:center;justify-content:center;height:100%;min-height:40px;cursor:pointer;position:relative}
+table.cmp td.sc label:hover{background:var(--hover)}
+table.cmp td.sc input{position:absolute;opacity:0;width:1px;height:1px}
+table.cmp td.sc input:focus-visible + .mk{outline:2px solid var(--accent);outline-offset:3px}
+.mk{font-family:Arial,sans-serif;font-weight:700;font-size:18px;color:transparent;width:24px;height:24px;line-height:24px;border-radius:50%}
+table.cmp td.sc label:hover .mk{color:#c9c6bc}
+table.cmp td.sc input:checked + .mk{color:#fff;background:var(--ink)}
+table.cmp tr.conf td.right,table.cmp tr.conf td.sc{background:var(--warn-bg)}
+table.cmp tr.todo-flash td{animation:flash 1.4s ease}
+@keyframes flash{0%,40%{background:#ffe7a3}100%{background:inherit}}
+@media (max-width:620px){
+  col.c-nm{width:21%} col.c-sc{width:6.4%}
+  table.cmp{min-width:0}
+  table.cmp td.nm{font-size:12.5px;padding:5px 4px}
+  .vt{font-size:12px;letter-spacing:.04em}
+  .ratio{font-size:10.5px}
+  .mk{width:20px;height:20px;line-height:20px;font-size:14px}
+  table.cmp td.sc label{min-height:44px}
+}
+
+/* group status */
+.gstat{font-family:var(--sans);font-size:13px;margin:6px 0 4px;padding:6px 10px;border-radius:5px;color:var(--ink-2);background:#f3f3f1}
+.gstat.ok{color:var(--ok);background:var(--ok-bg)}
+.gstat.warn{color:var(--warn);background:var(--warn-bg)}
+.gstat b{font-variant-numeric:tabular-nums}
+.note{font-size:14.5px;color:var(--ink-2);border-left:3px solid var(--rule-soft);padding:2px 10px}
+.box{border:1px solid var(--rule-soft);background:#fafaf8;padding:12px 16px;margin:10px 0 14px;font-size:15px}
+.box ol,.box ul{margin:4px 0 0;padding-left:1.4em}
+.ex-tag{display:inline-block;font-family:var(--sans);font-size:12px;border:1px solid var(--ink-3);color:var(--ink-3);padding:0 6px;border-radius:3px;margin-right:6px;vertical-align:2px}
+
+/* finish */
+.sum{font-family:var(--sans);font-size:14px;margin:8px 0 14px}
+.sum li{margin:3px 0}
+.actions{display:flex;flex-wrap:wrap;gap:12px;margin:16px 0}
+.actions .btn{font-size:15px;padding:9px 18px}
+.btn.big{border:1.5px solid var(--accent);color:var(--accent);background:#fff}
+.btn.big:hover{background:#eef1f6}
+.btn.big.solid{background:var(--accent);color:#fff}
+.btn:disabled{opacity:.6;cursor:wait}
+.send-msg{font-family:var(--sans);font-size:14px;margin:-4px 0 10px;color:var(--ink-2)}
+.send-msg:empty{display:none}
+.send-msg.ok{color:var(--ok);background:var(--ok-bg);padding:8px 12px;border-radius:5px}
+.send-msg.bad{color:var(--bad);background:var(--bad-bg);padding:8px 12px;border-radius:5px}
+
+/* ---------- print ---------- */
+@page{size:A4;margin:16mm 14mm 16mm;
+  @bottom-center{content:"第 " counter(page) " 頁 / 共 " counter(pages) " 頁";font-size:9pt;color:#555}}
+@media print{
+  body{background:#fff;font-size:11pt;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  .bar,nav.toc,.noprint,.pfoot{display:none!important}
+  .wrap{display:block;padding:0;max-width:none}
+  .page{box-shadow:none;margin:0;padding:0;max-width:none;break-after:page}
+  .page:last-child{break-after:auto}
+  .tbl-wrap{overflow:visible}
+  table.cmp{min-width:0}
+  table.cmp tr,.grid tr,.rank,.gstat{break-inside:avoid}
+  h3,h4{break-after:avoid}
+  table.cmp td.sc label{min-height:30px}
+  table.cmp td.sc label:hover .mk{color:transparent}
+  .mk{width:auto;height:auto;background:none!important}
+  table.cmp td.sc input:checked + .mk{color:#000}
+  .form input[type=text],.form select{border-bottom:1px solid #000}
+  .gstat{background:none!important;border:1px solid #bbb;padding:2px 8px}
+  .rank-msg{display:none}
+}
+</style>
+</head>
+<body>
+
+<div class="bar noprint">
+  <div class="bar-in">
+    <b>集合住宅韌性指標 AHP 問卷</b>
+    <div class="prog" aria-hidden="true"><i id="progFill"></i></div>
+    <span class="cnt" id="progTxt">0 / 0</span>
+    <button class="btn" id="btnNext" type="button">跳至未填</button>
+    <span class="saved" id="savedTxt">自動儲存於本機</span>
+  </div>
+</div>
+
+<div class="wrap">
+  <nav class="toc noprint" id="toc" aria-label="目錄"></nav>
+  <main id="doc"></main>
+</div>
+
+<script>
+/* =========================================================================
+   問卷設定：FDM 結果確定後，只需修改這一段（刪題、改名、改說明）即可。
+   題號以字串 id 為準，CSV 也以 id 記錄。
+   ========================================================================= */
+const S = {
+  version: 'AHP-v0.3-20261205',
+  org: '國立臺灣科技大學 建築系研究所',
+  title: '集合住宅之韌性指標評估',
+  subtitle: '層級分析法（AHP）專家問卷',
+  goal: '既有電梯集合住宅之建築韌性',
+  deadline: '',            // 例如 '116年1月15日'；留空則不顯示
+  // Google Apps Script「網頁應用程式」網址（結尾為 /exec）。留空 = 離線版，只提供下載 CSV／PDF。
+  submitUrl: '',
+  researcher: {
+    student: '高招誠', advisor: '阮怡凱 博士',
+    phone: '', email: 'chengwork109@gmail.com',   // 電話留空則不顯示
+    address: '106335 臺北市大安區基隆路四段43號 綜合大樓 RB-706 室'
+  },
+  fields: ['建築','結構','綠建築','大地','景觀','水利','機電','物業管理'],
+  criteria: [
+    { id:'R1', name:'強健性', en:'Robustness',
+      desc:'災害來臨時，建築是否能夠承受衝擊、降低損傷並維持基本功能。',
+      items:[
+          {id:'R1.1.1', name:'隔震消能或阻尼裝置', text:'結構是否使用隔震、消能，或阻尼裝置，以減少傳入樓體的搖晃與損傷。'},
+          {id:'R1.1.2', name:'耐震目標高於法規', text:'具耐震設計標章、耐震標章，或性能設計文件明列高於法規之結構耐震要求。'},
+          {id:'R1.2.1', name:'門窗氣密水密抗風壓', text:'受評門窗同時具有氣密、水密及抗風壓性能之合格證明（CNS 11527／11528／11526）。'},
+          {id:'R1.2.2', name:'飛射物撞擊測試', text:'門窗與玻璃通過飛射物撞擊測試（ASTM E1886／E1996），風災飛散物撞擊後不易破裂或脫落。'},
+          {id:'R1.3.1', name:'樓地板高於淹水高度30cm', text:'最低使用樓地板完成面標高不低於該地區淹水高度加 0.3 m。'},
+          {id:'R1.3.2', name:'外牆開口滲水檢驗', text:'外牆開口介面（門窗、帷幕）經現場滲水試驗，滲水時修補並複驗合格。'},
+          {id:'R1.4.1', name:'停電自然通風量5cfm/人', text:'停電時使用之室內空間，自然通風量達每人 5 cfm（不計一般空調送風）。'},
+          {id:'R1.4.2', name:'72小時WBGT熱安全評估', text:'夏季極端高溫、市電與空調中斷 72 小時情境下，指定熱安全區完成 WBGT 評估（目標 ≦ 28°C）。'},
+          {id:'R1.5.1', name:'避開斷層山崩土石流', text:'基地避開活動斷層、山崩或土石流潛勢區；若在區內，具專業改善設計與簽證。'},
+          {id:'R1.5.2', name:'海嘯溢淹或垂直避難', text:'靠海基地避開海嘯溢淹區，或設有高於預估水位且可到達之垂直避難空間。'},
+          {id:'R1.5.3', name:'低窪基地完成面高於排水', text:'低窪基地之建築完成面高於周邊排水方向，雨水由建築向外排出、無向室內倒坡。'},
+          {id:'R1.5.4', name:'土壤液化評估與控制', text:'基地完成土壤液化評估；位於潛勢區者已採地盤改良、樁基礎等控制措施。'}
+      ]},
+    { id:'R2', name:'備援性', en:'Redundancy',
+      desc:'主要系統失效後，是否有替代設備、路徑或容量可以接替。',
+      items:[
+          {id:'R2.1.1', name:'備用電源維持72小時', text:'關鍵系統（如電梯）於外部電力失效時，能依靠備用電源連續維持 72 小時。'},
+          {id:'R2.1.2', name:'重要設備銜接UPS', text:'重要設備（如電梯、抽水泵浦）銜接 UPS，斷電瞬間仍能運作直到切換至備用電源。'},
+          {id:'R2.2.1', name:'屋頂溢流設計', text:'屋頂除主要排水外，另有獨立溢流口或溢流堰，主排水堵塞時仍可排水。'},
+          {id:'R2.2.2', name:'滯洪1.20倍設計', text:'基地滯洪系統以法定降雨量之 1.20 倍雨水流量設計，保有容量餘裕。'},
+          {id:'R2.3.1', name:'斷電可直撥市話', text:'市電中斷後，評估棟內（或可由室內到達之連通棟）仍可直撥市話對外聯繫。'},
+          {id:'R2.3.2', name:'緊急廣播方式', text:'停電或網路中斷時，建築內仍有可用之緊急廣播方式（獨立電源廣播或電池式擴音器）。'},
+          {id:'R2.4.1', name:'3日飲用及備餐用水', text:'供水中斷時，能提供至少 3 日之飲用及簡易備餐用水（每人每日 3 L）。'},
+          {id:'R2.4.2', name:'雨水或回收水非接觸用途', text:'自來水中斷時，雨水或回收水系統可供沖廁、清潔等不與人體直接接觸之用途。'}
+      ]},
+    { id:'R3', name:'資源調度性', en:'Resourcefulness',
+      desc:'外部能源中斷期間，是否能辨識、排序、調動並接收所需資源。',
+      items:[
+          {id:'R3.1.1', name:'備用電力供電優先順序', text:'備用電力列出供電優先順序，先供避難照明、災害通訊、供水泵等，並可切除非必要負載。'},
+          {id:'R3.1.2', name:'可讀水燃料電力剩餘量', text:'管理人員可快速讀出剩餘水量、燃料與備援電力（BMS／BEMS 畫面或現場儀表）。'},
+          {id:'R3.2.1', name:'連續無障礙路線', text:'避難區到急救區、廁所與必要設備，具可連續通行之無障礙路線。'},
+          {id:'R3.3.1', name:'送水物資清運車可到達', text:'送水車、物資車與廢棄物清運車可到達評估棟，且不堵住主要避難動線。'},
+          {id:'R3.3.2', name:'卸貨與物資集散位置', text:'評估棟旁有明確之卸貨與臨時物資集散位置，不占用消防車道與主要出口。'},
+          {id:'R3.3.3', name:'外接水源端點', text:'建築設有標示清楚、容易接近與接用之臨時外接水源端點。'},
+          {id:'R3.3.4', name:'臨時外接電源端點', text:'建築設有標示清楚、容易接近與接用之臨時外接電源端點。'}
+      ]},
+    { id:'R4', name:'快速恢復性', en:'Rapidity',
+      desc:'受損後，是否有快速診斷、隔離、修復並恢復關鍵功能的能力。',
+      items:[
+          {id:'R4.1.1', name:'管理畫面顯示故障位置', text:'管理畫面（BMS／BEMS）可直接看出重要設備是否故障及故障位置。'},
+          {id:'R4.1.2', name:'竣工圖或BIM查設備資訊', text:'竣工圖、數位資產資料或 BIM 可快速找到重要閥門位置、設備型號與供應／維修資訊。'},
+          {id:'R4.1.3', name:'結構設備感測器', text:'結構或重要設備設有感測器，可在災後立即提供受損資訊。'},
+          {id:'R4.2.1', name:'給水分區隔離閥', text:'給水設置可按房間、樓層或棟別隔離之閥件，緊急時可接近並有清楚標示。'},
+          {id:'R4.2.2', name:'檢修口與維修通道', text:'重要閥件、接頭、泵浦與電盤具檢修口、維修門或足夠通道，可直接接近操作與維修。'},
+          {id:'R4.3.1', name:'隔間天花末端可拆換', text:'重要空間之隔間、天花與末端設備可拆換，而不破壞主結構或使空間長期停用。'},
+          {id:'R4.3.2', name:'機房維修與搬運路線', text:'機房具足夠維修空間，最大設備之搬運／更換路線與尺寸經證明可行。'},
+          {id:'R4.3.3', name:'關鍵零件RTO與備品', text:'長交期關鍵零件設有功能恢復目標時間（RTO），備品、替代品或供應交期可於時限內取得。'}
+      ]}
+  ]
+};
+
+/* ========================================================================= */
+const SCALE = [
+  {lab:'9:1', v:9,   frac:'9'},   {lab:'7:1', v:7,   frac:'7'},
+  {lab:'5:1', v:5,   frac:'5'},   {lab:'3:1', v:3,   frac:'3'},
+  {lab:'1:1', v:1,   frac:'1'},
+  {lab:'1:3', v:1/3, frac:'1/3'}, {lab:'1:5', v:1/5, frac:'1/5'},
+  {lab:'1:7', v:1/7, frac:'1/7'}, {lab:'1:9', v:1/9, frac:'1/9'}];
+const WORDS = ['絕對重要','極為重要','頗為重要','稍為重要','同等重要','稍為重要','頗為重要','極為重要','絕對重要'];
+// Saaty Random Index，n = 0…15
+const RI = [0,0,0,0.58,0.90,1.12,1.24,1.32,1.41,1.45,1.49,1.51,1.48,1.56,1.57,1.59];
+const LETTERS = 'ABCDEFGH';
+const STORE = 'ahp-residential-resilience::' + S.version;
+
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const $ = (q, el=document) => el.querySelector(q);
+const $$ = (q, el=document) => [...el.querySelectorAll(q)];
+const sel = (attr, v) => `[${attr}="${CSS.escape(v)}"]`;
+
+/* ---------- groups (each local comparison matrix) ---------- */
+function buildGroups(){
+  const G = [];
+  G.push({id:'L1', level:1, title:'4R 構面', sec:'sec-L1',
+          els:S.criteria.map(c => ({id:c.id, name:c.name}))});
+  S.criteria.forEach(c => {
+    G.push({id:c.id, level:2, title:`${c.id} ${c.name}之題目`, sec:'sec-'+c.id,
+            els:c.items.map(it => ({id:it.id, name:it.name}))});
+  });
+  G.forEach(g => { g.pairs = [];
+    for (let i=0;i<g.els.length;i++) for (let j=i+1;j<g.els.length;j++) g.pairs.push([i,j]); });
+  return G;
+}
+const GROUPS = buildGroups();
+const GMAP = Object.fromEntries(GROUPS.map(g => [g.id, g]));
+const TOTAL = GROUPS.reduce((s,g) => s + g.pairs.length, 0);
+const RANKED = GROUPS.filter(g => g.els.length >= 3);
+
+/* ---------- state ---------- */
+function newId(){ return 'E' + Date.now().toString(36).toUpperCase().slice(-6) + Math.random().toString(36).slice(2,5).toUpperCase(); }
+let st;
+try { st = JSON.parse(localStorage.getItem(STORE)); } catch(e) {}
+if (!st) st = {rid:newId(), info:{name:'',org:'',title:'',years:'',fields:[],other:''}, ans:{}, rank:{}, comment:'', started:new Date().toISOString()};
+let saveT;
+function save(){
+  clearTimeout(saveT);
+  saveT = setTimeout(() => {
+    try { localStorage.setItem(STORE, JSON.stringify(st)); $('#savedTxt').textContent = '已自動儲存 ' + new Date().toLocaleTimeString('zh-TW',{hour:'2-digit',minute:'2-digit'}); }
+    catch(e){ $('#savedTxt').textContent = '此瀏覽器無法自動儲存，請一次填完'; }
+  }, 200);
+}
+
+/* ---------- AHP math ---------- */
+function matrix(g){
+  const n = g.els.length, A = Array.from({length:n}, () => Array(n).fill(1));
+  for (const [i,j] of g.pairs){
+    const k = st.ans[g.id]?.[g.els[i].id+'|'+g.els[j].id];
+    if (k == null) return null;
+    A[i][j] = SCALE[k].v; A[j][i] = 1/SCALE[k].v;
+  }
+  return A;
+}
+function ahp(A){
+  const n = A.length;
+  let w = A.map(r => Math.pow(r.reduce((p,x) => p*x, 1), 1/n));
+  let s = w.reduce((a,b) => a+b); w = w.map(x => x/s);
+  for (let it=0; it<200; it++){
+    const v = A.map(r => r.reduce((t,x,j) => t + x*w[j], 0));
+    s = v.reduce((a,b) => a+b);
+    const nw = v.map(x => x/s);
+    const d = nw.reduce((m,x,i) => Math.max(m, Math.abs(x-w[i])), 0);
+    w = nw; if (d < 1e-12) break;
+  }
+  const Aw = A.map(r => r.reduce((t,x,j) => t + x*w[j], 0));
+  const lam = Aw.reduce((t,x,i) => t + x/w[i], 0) / n;
+  const CI = n > 2 ? (lam - n)/(n - 1) : 0;
+  const CR = n > 2 ? CI / RI[n] : 0;
+  let worst = null, wd = 0;
+  for (let i=0;i<n;i++) for (let j=i+1;j<n;j++){
+    const d = Math.abs(Math.log(A[i][j] * w[j] / w[i]));
+    if (d > wd){ wd = d; worst = [i,j]; }
+  }
+  return {w, lam, CI, CR, worst};
+}
+function rankPos(g){
+  const r = st.rank[g.id];
+  if (!r || r.length !== g.els.length || r.some(x => !x) || new Set(r).size !== r.length) return null;
+  return Object.fromEntries(r.map((id,p) => [id,p]));
+}
+function conflicts(g){
+  const pos = rankPos(g); if (!pos) return [];
+  const out = [];
+  for (const [i,j] of g.pairs){
+    const a = g.els[i].id, b = g.els[j].id, k = st.ans[g.id]?.[a+'|'+b];
+    if (k == null) continue;
+    if ((pos[a] < pos[b] && k > 4) || (pos[a] > pos[b] && k < 4)) out.push([a,b]);
+  }
+  return out;
+}
+function groupInfo(g){
+  const done = g.pairs.filter(([i,j]) => st.ans[g.id]?.[g.els[i].id+'|'+g.els[j].id] != null).length;
+  const info = {done, total:g.pairs.length, complete: done === g.pairs.length, rankOk: g.els.length < 3 || !!rankPos(g)};
+  if (info.complete && g.pairs.length){ Object.assign(info, ahp(matrix(g))); }
+  info.conf = conflicts(g);
+  return info;
+}
+
+/* ---------- render helpers ---------- */
+const lab = e => `<span class="id">${esc(e.id)}</span>${esc(e.name)}`;
+function rankBlock(g){
+  if (g.els.length < 3) return '';
+  const r = st.rank[g.id] || [];
+  let h = `<div class="rank" data-rank-g="${esc(g.id)}">`;
+  g.els.forEach((_,p) => {
+    if (p) h += `<span class="ge">≥</span>`;
+    h += `<select data-rank="${esc(g.id)}" data-pos="${p}" aria-label="${esc(g.title)} 第 ${p+1} 重要">
+      <option value="">（　　　）</option>${g.els.map(e => `<option value="${esc(e.id)}"${r[p]===e.id?' selected':''}>${esc(e.id)} ${esc(e.name)}</option>`).join('')}</select>`;
+  });
+  return h + `<span class="rk-tail">，依序由重要至次要填入編號</span></div><div class="rank-msg" data-rank-msg="${esc(g.id)}"></div>`;
+}
+function cmpTable(g){
+  if (g.els.length < 2) return `<p class="note">本項僅含單一題目（${esc(g.els[0].id)} ${esc(g.els[0].name)}），不進行成對比較。</p>`;
+  const n = g.els.length;
+  let h = `<div class="tbl-wrap"><table class="cmp" data-gid="${esc(g.id)}">
+    <colgroup><col class="c-nm">${'<col class="c-sc">'.repeat(9)}<col class="c-nm"></colgroup>
+    <thead><tr><th colspan="5">左邊重要</th><th class="mid"></th><th colspan="5">右邊重要</th></tr><tr><th>評估項目</th>`;
+  SCALE.forEach((s,k) => h += `<th class="sc${k===4?' mid':''}"><span class="vt">${WORDS[k]}</span><span class="ratio">${s.lab}</span></th>`);
+  h += `<th>評估項目</th></tr></thead><tbody>`;
+  g.pairs.forEach(([i,j]) => {
+    const a = g.els[i], b = g.els[j], key = a.id+'|'+b.id, cur = st.ans[g.id]?.[key];
+    h += `<tr data-key="${esc(key)}">`;
+    if (j === i+1) h += `<td class="nm left" rowspan="${n-1-i}">${lab(a)}</td>`;
+    SCALE.forEach((s,k) => {
+      const tip = k===4 ? `${a.id} ${a.name} 與 ${b.id} ${b.name} 同等重要（1:1）`
+               : k<4 ? `${a.id} ${a.name} 比 ${b.id} ${b.name} ${WORDS[k]}（${s.lab}）`
+                     : `${b.id} ${b.name} 比 ${a.id} ${a.name} ${WORDS[k]}（${s.lab}）`;
+      h += `<td class="sc${k===4?' mid':''}"><label title="${esc(tip)}"><input type="radio" name="${esc(g.id+'__'+key)}" value="${k}" data-g="${esc(g.id)}" data-key="${esc(key)}"${cur===k?' checked':''} aria-label="${esc(tip)}"><span class="mk">V</span></label></td>`;
+    });
+    h += `<td class="nm right">${lab(b)}</td></tr>`;
+  });
+  return h + `</tbody></table></div><div class="gstat" data-gstat="${esc(g.id)}"></div>`;
+}
+
+/* ---------- document ---------- */
+function render(){
+  const R = S.researcher;
+  const cnt = id => GROUPS.filter(g => g.sec === id).reduce((s,g) => s + g.pairs.length, 0);
+  const mins = n => Math.max(3, Math.round(n/3) + 2);
+  let pages = [];
+
+  /* 第一章 */
+  pages.push(`<section class="page" id="sec-intro">
+    <div class="cover"><div class="org">${esc(S.org)}</div><h1>${esc(S.title)}</h1><div class="sub">${esc(S.subtitle)}</div></div>
+    <h2 class="ch">第一章　問卷說明</h2>
+    <p>親愛的專家先進，您好！</p>
+    <p class="lead">首先感謝您撥冗協助填答本問卷。本研究以 Bruneau 等人（2003）提出之 4R 韌性架構為基礎，參考國內外韌性評估工具之指標與準則，並對照臺灣現行建築法規，建構「${esc(S.goal)}」之評估指標。前一階段已透過模糊德菲法（Fuzzy Delphi Method）篩選題目，本階段以<span class="hl">層級分析法（Analytic Hierarchy Process, AHP）</span>邀請專家進行成對比較，以求得各構面與題目之相對權重，作為未來建築韌性評估時權重配置之依據。</p>
+    <p class="lead">素仰　台端於相關專業領域之豐富經驗，懇請撥冗填答${S.deadline ? `，並於 <span class="hl">${esc(S.deadline)}</span> 前回傳` : ''}。本問卷僅供學術研究使用，個人資料不對外公開。誠摯感謝您的協助與指教。</p>
+    <div class="sign">順頌　道安<br>${esc(S.org)}<br>指導教授：${esc(R.advisor)}　研究生：${esc(R.student)}　敬上<br>
+      <span class="small muted">${R.phone ? `聯絡電話：${esc(R.phone)}　` : ''}E-mail：${esc(R.email)}</span></div>
+
+    <h3>一、層級分析法說明</h3>
+    <p class="lead">AHP 將複雜的決策問題拆解為層級，再由專家針對同一層級中的元素「兩兩比較」其相對重要性。本問卷共分兩層：第一層為 4R 構面，第二層為各構面下之題目。每一組比較只需判斷「左右兩項，哪一項對集合住宅韌性較重要、重要多少」。</p>
+    <table class="grid scale"><thead><tr><th style="width:22%">評估尺度</th><th style="width:22%">定義</th><th>說明</th></tr></thead><tbody>
+      <tr><td class="c">1:1</td><td class="c">同等重要</td><td>兩項對韌性的貢獻程度相同</td></tr>
+      <tr><td class="c">3:1／1:3</td><td class="c">稍為重要</td><td>經驗與判斷稍微傾向其中一項</td></tr>
+      <tr><td class="c">5:1／1:5</td><td class="c">頗為重要</td><td>經驗與判斷強烈傾向其中一項</td></tr>
+      <tr><td class="c">7:1／1:7</td><td class="c">極為重要</td><td>非常強烈傾向其中一項，且實務上已可明顯看出</td></tr>
+      <tr><td class="c">9:1／1:9</td><td class="c">絕對重要</td><td>有充分證據肯定其中一項絕對較重要</td></tr>
+    </tbody></table>
+
+    <h3>二、填答方式</h3>
+    <div class="box"><ol>
+      <li><b>先排序：</b>每組項目若有三項以上，請先依您認為的重要程度，由重要至次要選出代號。</li>
+      <li><b>再勾選：</b>依排序結果逐列比較左右兩項；左邊較重要就勾左半邊，右邊較重要就勾右半邊，兩者相同則勾中間「1:1」。每列只能勾一格。</li>
+      <li><b>一致性：</b>若您認為 A 比 B 重要、B 又比 C 重要，則 A 應比 C 更重要。每組比較完成後，系統會自動計算一致性比率（CR），CR ≦ 0.10 表示判斷前後一致；若超過，畫面會提示最可能需要調整的一列，建議回頭檢查。</li>
+      <li><b>自動儲存：</b>填答內容會暫存在本機瀏覽器，中途關閉後以同一瀏覽器再次開啟本檔即可接續。</li>
+      <li><b>回傳：</b>${S.submitUrl
+        ? `全部填答完成後，請至第四章按「送出問卷」，資料即會直接傳送給研究者。`
+        : `全部填答完成後，請至第四章按「下載 CSV」與「輸出 PDF」，將兩個檔案以 E-mail 寄至 ${esc(R.email)}。`}</li>
+    </ol></div>
+
+    <h3>三、填答範例</h3>
+    <p><span class="ex-tag">範例</span>以選購住宅為例，比較「通勤便利」與「房屋價格」。若您認為<b>右邊的「房屋價格」比左邊的「通勤便利」頗為重要</b>，則在右半邊「頗為重要 1:5」勾選 V：</p>
+    <div class="tbl-wrap"><table class="cmp"><colgroup><col class="c-nm">${'<col class="c-sc">'.repeat(9)}<col class="c-nm"></colgroup>
+      <thead><tr><th colspan="5">左邊重要</th><th class="mid"></th><th colspan="5">右邊重要</th></tr><tr><th>評估項目</th>${SCALE.map((s,k)=>`<th class="sc${k===4?' mid':''}"><span class="vt">${WORDS[k]}</span><span class="ratio">${s.lab}</span></th>`).join('')}<th>評估項目</th></tr></thead>
+      <tbody><tr><td class="nm">通勤便利</td>${SCALE.map((s,k)=>`<td class="sc${k===4?' mid':''}"><label><input type="radio" disabled${k===6?' checked':''}><span class="mk">V</span></label></td>`).join('')}<td class="nm">房屋價格</td></tr></tbody></table></div>
+    <div class="pfoot">第一章</div>
+  </section>`);
+
+  /* 基本資料 */
+  const I = st.info;
+  pages.push(`<section class="page" id="sec-info">
+    <h2 class="ch">填表人基本資料</h2>
+    <div class="form" id="infoForm">
+      <label class="l" for="f-name">姓名<span class="req">*</span></label><input type="text" id="f-name" data-info="name" value="${esc(I.name)}" autocomplete="name">
+      <label class="l" for="f-org">服務單位<span class="req">*</span></label><input type="text" id="f-org" data-info="org" value="${esc(I.org)}" autocomplete="organization">
+      <label class="l" for="f-title">職稱</label><input type="text" id="f-title" data-info="title" value="${esc(I.title)}">
+      <label class="l" for="f-years">相關工作年資</label>
+      <select id="f-years" data-info="years">${['','未滿 5 年','5–10 年','10–20 年','20 年以上'].map(o=>`<option value="${o}"${I.years===o?' selected':''}>${o||'請選擇'}</option>`).join('')}</select>
+      <span class="l" style="font-family:var(--kai);font-weight:700">專業領域<span class="req">*</span><br><span class="small muted" style="font-weight:400;font-family:var(--serif)">（可複選）</span></span>
+      <div class="chk" id="f-fields">${S.fields.map(f=>`<label><input type="checkbox" data-field="${esc(f)}"${I.fields.includes(f)?' checked':''}>${esc(f)}</label>`).join('')}
+        <label><input type="checkbox" data-field="其他"${I.fields.includes('其他')?' checked':''}>其他：</label><input type="text" data-info="other" value="${esc(I.other)}" aria-label="其他專業領域"></div>
+      <span class="l" style="font-family:var(--kai);font-weight:700">填表日期</span><span id="f-date"></span>
+    </div>
+    <p class="small muted" style="margin-top:18px">＊為必填。填答者編號：<span style="font-family:monospace">${esc(st.rid)}</span>（系統自動產生，用於辨識回收檔案）</p>
+    <div class="pfoot">基本資料</div>
+  </section>`);
+
+  /* 第二章 */
+  const nItem = S.criteria.reduce((s,c)=>s+c.items.length,0);
+  pages.push(`<section class="page" id="sec-frame">
+    <h2 class="ch">第二章　評估架構（整體構面）</h2>
+    <p class="lead">本研究評估層級之目標為「${esc(S.goal)}」，下分 4 個構面、${nItem} 個題目，層級架構如下：</p>
+    <div class="hier"><div class="goal">目標：${esc(S.goal)}</div><div class="stem"></div>
+      <div class="cols">${S.criteria.map(c=>`<div class="col"><div class="r">${esc(c.id)} ${esc(c.name)}<small>${esc(c.en)}</small></div>
+        <div class="ind">${c.items.map(it=>`<span>${esc(it.id)} ${esc(it.name)}</span>`).join('')}</div></div>`).join('')}</div></div>
+    <table class="grid"><thead><tr><th style="width:17%">構面</th><th>定義</th><th style="width:16%">題目數</th></tr></thead><tbody>
+      ${S.criteria.map(c=>`<tr><td class="code">${esc(c.id)}<small>${esc(c.name)}</small></td><td>${esc(c.desc)}</td><td class="c">${c.items.length} 題</td></tr>`).join('')}
+    </tbody></table>
+    <p class="small muted" style="margin-top:12px">全卷共 <b>${TOTAL}</b> 組成對比較與 <b>${RANKED.length}</b> 組排序，約 ${mins(TOTAL)+3} 分鐘可完成。</p>
+    <div class="pfoot">第二章</div>
+  </section>`);
+
+  /* 第三章 一、構面 */
+  const L1 = GMAP.L1;
+  pages.push(`<section class="page" id="sec-L1">
+    <h2 class="ch">第三章　問卷填答</h2>
+    <h2 class="sec">一、4R 構面之重要程度比對</h2>
+    <p>本層共包含 4 個構面，合計 ${L1.pairs.length} 組成對比較，各構面內容如下：</p>
+    <table class="grid"><thead><tr><th style="width:20%">構面</th><th>內容說明</th></tr></thead><tbody>
+      ${S.criteria.map(c=>`<tr><td class="code">${esc(c.id)}<small>${esc(c.name)}</small></td><td>${esc(c.desc)}</td></tr>`).join('')}</tbody></table>
+    <h3>1. 請按各構面對集合住宅韌性之重要程度排序，將代號填入空格中：</h3>${rankBlock(L1)}
+    <h3>2. 請按相對重要程度比較勾選（V）於下表：</h3>${cmpTable(L1)}
+    <div class="pfoot">第三章　一</div>
+  </section>`);
+
+  /* 第三章 二、各構面 */
+  S.criteria.forEach((c, ci) => {
+    const g2 = GMAP[c.id];
+    let h = `<section class="page" id="sec-${esc(c.id)}">`;
+    if (ci === 0) h += `<h2 class="sec">二、各構面內題目之重要程度比對</h2>`;
+    h += `<h3 style="margin-top:${ci?0:18}px"><u>${LETTERS[ci]}. ${esc(c.id)} ${esc(c.name)}之題目重要程度比對</u></h3>
+      <p>本構面共包含 ${c.items.length} 個題目，合計 ${cnt('sec-'+c.id)} 組成對比較，約 ${mins(cnt('sec-'+c.id))} 分鐘能夠完成，其中<b>包含之題目與內容說明如下</b>：</p>
+      <div class="tbl-wrap"><table class="grid"><thead><tr><th style="width:26%">題目</th><th>內容說明</th></tr></thead><tbody>
+      ${c.items.map(it => `<tr><td class="code">${esc(it.id)}<small>${esc(it.name)}</small></td><td class="small">${esc(it.text)}</td></tr>`).join('')}
+      </tbody></table></div>
+      <h3>1. 請按各題目影響重要程度比較排序，將代號填入空格中：</h3>${rankBlock(g2) || '<p class="note">本構面題目少於三項，免排序。</p>'}
+      <h3>2. 請按相對重要程度比較勾選（V）於下表：</h3>${cmpTable(g2)}`;
+    h += `<div class="pfoot">第三章　二-${LETTERS[ci]}</div></section>`;
+    pages.push(h);
+  });
+
+  /* 第四章 */
+  pages.push(`<section class="page" id="sec-end">
+    <h2 class="ch">第四章　填答完成與回傳</h2>
+    <h3>一、填答檢查</h3><ul class="sum" id="summary"></ul>
+    <h3>二、意見與建議</h3>
+    <p class="small muted">對本問卷之架構、指標或題目有任何建議，歡迎於下方填寫（選填）：</p>
+    <textarea id="comment" aria-label="意見與建議">${esc(st.comment)}</textarea>
+    <div class="noprint">
+      ${S.submitUrl ? `<h3>三、送出問卷</h3>
+      <p>確認填答無誤後，請按下「送出問卷」，資料將直接傳送給研究者，不需另外寄信。</p>
+      <div class="actions"><button class="btn big solid" type="button" id="btnSend">送出問卷</button></div>
+      <div class="send-msg" id="sendMsg" role="status"></div>
+      <h3>四、留存或備用回傳（選用）</h3>
+      <p class="small">如需自行留存，可按「輸出 PDF」。若「送出問卷」多次失敗，請改按以下兩個按鈕，將 CSV 與 PDF 以 E-mail 寄至 <b>${esc(R.email)}</b>。</p>
+      <div class="actions"><button class="btn big" type="button" id="btnCsv">下載 CSV</button><button class="btn big" type="button" id="btnPdf">輸出 PDF</button></div>`
+      : `<h3>三、輸出與回傳</h3>
+      <p>請依序按下兩個按鈕，取得 <b>CSV</b>（資料檔）與 <b>PDF</b>（填答紀錄）後，以 E-mail 寄至 <b>${esc(R.email)}</b>。</p>
+      <div class="actions"><button class="btn big solid" type="button" id="btnCsv">① 下載 CSV</button><button class="btn big" type="button" id="btnPdf">② 輸出 PDF</button></div>`}
+      <div class="box small"><b>輸出 PDF 的方式：</b>按下「輸出 PDF」後會開啟列印視窗，請將「目的地／印表機」選為<b>「另存為 PDF」</b>（手機請選「儲存為 PDF」），再按儲存。<br>
+        <b>提醒：</b>若從 LINE、Messenger 等 App 內直接開啟本檔，可能無法下載或列印，請改用 Chrome、Edge 或 Safari 開啟。</div>
+      <p class="small muted" style="margin-top:18px">如需重新填答：<button class="btn light" type="button" id="btnReset">清除本機紀錄並重填</button></p>
+    </div>
+    <p style="text-align:center;margin-top:28px">本問卷到此結束，再次感謝您百忙之中撥冗填寫！</p>
+    <div class="pfoot">第四章</div>
+  </section>`);
+
+  $('#doc').innerHTML = pages.join('');
+  $('#f-date').textContent = rocDate(new Date());
+  renderToc();
+  GROUPS.forEach(updateGroup);
+  RANKED.forEach(checkRank);
+  updateProgress();
+  showSent();
+}
+
+function rocDate(d){ return `${d.getFullYear()-1911} 年 ${d.getMonth()+1} 月 ${d.getDate()} 日`; }
+
+/* ---------- table of contents ---------- */
+function renderToc(){
+  const items = [['sec-intro','第一章　問卷說明',null],['sec-info','填表人基本資料','info'],['sec-frame','第二章　評估架構',null],
+    ['sec-L1','一、4R 構面','sec-L1']].concat(S.criteria.map((c,i)=>['sec-'+c.id,`${LETTERS[i]}. ${c.id} ${c.name}`,'sec-'+c.id]))
+    .concat([['sec-end','第四章　完成與回傳',null]]);
+  $('#toc').innerHTML = `<h4>目錄</h4>` + items.map(([id,t,k]) =>
+    `<a href="#${id}"${/^[A-D]\./.test(t)?' class="sub"':''}><span>${esc(t)}</span><span class="n" data-toc="${k||''}"></span></a>`).join('')
+    + `<div class="tips">游標停在格子上可看到該格的完整判斷敘述。</div>`;
+}
+
+/* ---------- live updates ---------- */
+function updateGroup(g){
+  const tbl = $('table.cmp' + sel('data-gid', g.id)); if (!tbl) return;
+  const box = $(sel('data-gstat', g.id)), inf = groupInfo(g);
+  const confKeys = new Set(inf.conf.map(([a,b]) => a+'|'+b));
+  $$('tbody tr', tbl).forEach(tr => tr.classList.toggle('conf', confKeys.has(tr.dataset.key)));
+  let cls = '', msg;
+  if (!inf.complete) msg = `已填 <b>${inf.done} / ${inf.total}</b> 列`;
+  else if (g.els.length < 3) { cls = 'ok'; msg = '✓ 已完成'; }
+  else if (inf.CR <= 0.1) { cls = 'ok'; msg = `✓ 已完成　一致性比率 CR = <b>${inf.CR.toFixed(3)}</b>（≦ 0.10，判斷一致）`; }
+  else {
+    cls = 'warn'; const [i,j] = inf.worst;
+    msg = `⚠ 一致性比率 CR = <b>${inf.CR.toFixed(3)}</b>，超過 0.10。與其他判斷最不一致的是「${esc(g.els[i].id)} ${esc(g.els[i].name)}　vs　${esc(g.els[j].id)} ${esc(g.els[j].name)}」，建議優先檢查該列。`;
+  }
+  if (inf.conf.length) { if (cls !== 'warn') cls = 'warn';
+    msg += `<br>⚠ 黃底列的勾選方向與您上方的排序相反：${inf.conf.map(([a,b])=>`${esc(a)} vs ${esc(b)}`).join('、')}。請確認排序或勾選。`; }
+  box.className = 'gstat ' + cls; box.innerHTML = msg;
+}
+function checkRank(g){
+  const r = st.rank[g.id] || [], sels = $$('select' + sel('data-rank', g.id));
+  const seen = {}; r.forEach(x => { if (x) seen[x] = (seen[x]||0) + 1; });
+  sels.forEach(s => s.classList.toggle('dup', !!s.value && seen[s.value] > 1));
+  const m = $(sel('data-rank-msg', g.id));
+  if (m) m.textContent = Object.values(seen).some(v => v > 1) ? '同一代號只能出現一次，請重新選擇。' : '';
+}
+function infoMissing(){
+  const I = st.info, m = [];
+  if (!I.name.trim()) m.push('姓名'); if (!I.org.trim()) m.push('服務單位');
+  if (!I.fields.length) m.push('專業領域');
+  return m;
+}
+function status(){
+  let done = 0; const incomplete = [], badCR = [], conf = [], rankMiss = [];
+  GROUPS.forEach(g => { const inf = groupInfo(g); done += inf.done;
+    if (!inf.complete) incomplete.push(g);
+    else if (g.els.length >= 3 && inf.CR > 0.1) badCR.push([g, inf.CR]);
+    if (!inf.rankOk) rankMiss.push(g);
+    if (inf.conf.length) conf.push(g); });
+  return {done, incomplete, badCR, conf, rankMiss, info:infoMissing()};
+}
+function updateProgress(){
+  const s = status();
+  $('#progFill').style.width = (100 * s.done / TOTAL) + '%';
+  $('#progTxt').textContent = `${s.done} / ${TOTAL} 組`;
+  $$('[data-toc]').forEach(el => {
+    const k = el.dataset.toc; if (!k) return;
+    if (k === 'info'){ const ok = !s.info.length; el.textContent = ok ? '✓' : '未填'; el.className = 'n' + (ok ? ' done' : ''); return; }
+    const gs = GROUPS.filter(g => g.sec === k), t = gs.reduce((a,g)=>a+g.pairs.length,0), d = gs.reduce((a,g)=>a+groupInfo(g).done,0);
+    const warn = gs.some(g => s.badCR.some(([b]) => b === g) || s.conf.includes(g));
+    el.textContent = d === t ? (warn ? '⚠ 待檢查' : '✓') : `${d}/${t}`;
+    el.className = 'n' + (d === t ? (warn ? ' warn' : ' done') : '');
+  });
+  const sum = $('#summary'); if (!sum) return;
+  const li = [];
+  li.push(s.info.length ? `<li style="color:var(--bad)">✗ 基本資料尚缺：${s.info.join('、')}　<a href="#sec-info">前往填寫</a></li>` : `<li style="color:var(--ok)">✓ 基本資料已填寫</li>`);
+  li.push(s.done === TOTAL ? `<li style="color:var(--ok)">✓ ${TOTAL} 組成對比較皆已完成</li>`
+    : `<li style="color:var(--bad)">✗ 成對比較已完成 ${s.done} / ${TOTAL} 組，未完成：${s.incomplete.map(g=>`<a href="#" data-goto="${esc(g.id)}">${esc(g.title)}</a>`).join('、')}</li>`);
+  li.push(s.rankMiss.length ? `<li style="color:var(--warn)">⚠ 排序未完成：${s.rankMiss.map(g=>`<a href="#" data-goto="${esc(g.id)}">${esc(g.title)}</a>`).join('、')}</li>` : `<li style="color:var(--ok)">✓ ${RANKED.length} 組排序皆已完成</li>`);
+  li.push(s.badCR.length ? `<li style="color:var(--warn)">⚠ 一致性比率超過 0.10（建議調整）：${s.badCR.map(([g,cr])=>`<a href="#" data-goto="${esc(g.id)}">${esc(g.title)}（CR=${cr.toFixed(2)}）</a>`).join('、')}</li>`
+    : (s.done === TOTAL ? `<li style="color:var(--ok)">✓ 所有比較之一致性比率皆 ≦ 0.10</li>` : ''));
+  if (s.conf.length) li.push(`<li style="color:var(--warn)">⚠ 勾選方向與排序相反：${s.conf.map(g=>`<a href="#" data-goto="${esc(g.id)}">${esc(g.title)}</a>`).join('、')}</li>`);
+  sum.innerHTML = li.join('');
+}
+function gotoGroup(id){
+  const g = GMAP[id], tbl = $('table.cmp' + sel('data-gid', id));
+  const tr = tbl && $$('tbody tr', tbl).find(tr => !$('input:checked', tr));
+  const target = tr || $(sel('data-rank-g', id)) || tbl;
+  if (!target) return;
+  target.scrollIntoView({behavior:'smooth', block:'center'});
+  if (tr){ tr.classList.remove('todo-flash'); void tr.offsetWidth; tr.classList.add('todo-flash'); }
+}
+
+/* ---------- events ---------- */
+document.addEventListener('change', e => {
+  const t = e.target;
+  if (t.matches('input[type=radio][data-g]')){
+    (st.ans[t.dataset.g] ||= {})[t.dataset.key] = +t.value;
+    updateGroup(GMAP[t.dataset.g]);
+  } else if (t.matches('select[data-rank]')){
+    const g = GMAP[t.dataset.rank], r = (st.rank[g.id] ||= Array(g.els.length).fill(''));
+    r[+t.dataset.pos] = t.value; checkRank(g); updateGroup(g);
+  } else if (t.matches('[data-field]')){
+    const f = t.dataset.field, F = st.info.fields;
+    if (t.checked && !F.includes(f)) F.push(f); if (!t.checked) st.info.fields = F.filter(x => x !== f);
+  } else return;
+  updateProgress(); save();
+});
+document.addEventListener('input', e => {
+  const t = e.target;
+  if (t.matches('[data-info]')) st.info[t.dataset.info] = t.value;
+  else if (t.id === 'comment') st.comment = t.value;
+  else return;
+  updateProgress(); save();
+});
+document.addEventListener('click', e => {
+  const a = e.target.closest('[data-goto]');
+  if (a){ e.preventDefault(); gotoGroup(a.dataset.goto); return; }
+  const id = e.target.id;
+  if (id === 'btnNext'){
+    const g = GROUPS.find(g => !groupInfo(g).complete || !groupInfo(g).rankOk);
+    if (infoMissing().length) { $('#sec-info').scrollIntoView({behavior:'smooth'}); return; }
+    if (g) gotoGroup(g.id); else $('#sec-end').scrollIntoView({behavior:'smooth'});
+  }
+  if (id === 'btnSend') submitOnline();
+  if (id === 'btnCsv') exportCsv();
+  if (id === 'btnPdf') exportPdf();
+  if (id === 'btnReset' && confirm('確定要清除本機所有填答內容並重新開始嗎？此動作無法復原。')){
+    localStorage.removeItem(STORE); location.reload();
+  }
+});
+
+/* ---------- export ---------- */
+function preflight(kind){
+  const s = status(), msgs = [];
+  if (s.info.length){ alert('請先填寫基本資料：' + s.info.join('、')); $('#sec-info').scrollIntoView({behavior:'smooth'}); return false; }
+  if (s.done < TOTAL) msgs.push(`尚有 ${TOTAL - s.done} 組成對比較未填。`);
+  if (s.rankMiss.length) msgs.push(`尚有 ${s.rankMiss.length} 組排序未完成。`);
+  if (s.badCR.length) msgs.push(`有 ${s.badCR.length} 組一致性比率超過 0.10（${s.badCR.map(([g])=>g.id).join('、')}），建議回頭調整。`);
+  if (msgs.length && !confirm(msgs.join('\n') + `\n\n仍要${kind}嗎？`)) return false;
+  st.submitted = new Date().toISOString(); save();
+  return true;
+}
+const stamp = () => { const d = new Date(), p = n => String(n).padStart(2,'0'); return `${d.getFullYear()}${p(d.getMonth()+1)}${p(d.getDate())}`; };
+const safeName = () => (st.info.name.trim() || st.rid).replace(/[\\/:*?"<>|\s]+/g, '_');
+
+function buildRows(){
+  const I = st.info, fields = I.fields.map(f => f === '其他' && I.other ? `其他(${I.other})` : f).join('、');
+  const head = ['填答者編號','姓名','服務單位','職稱','專業領域','年資','填答完成時間','問卷版本',
+    '紀錄類型','層級','群組代碼','群組名稱','列序','左項代碼','左項名稱','右項代碼','右項名稱','勾選','比值(左/右)','比值小數','群組CR','與排序相反','內容'];
+  const base = [st.rid, I.name, I.org, I.title, fields, I.years, new Date(st.submitted).toLocaleString('zh-TW',{hour12:false}), S.version];
+  const rows = [head];
+  GROUPS.forEach(g => {
+    const inf = groupInfo(g), cr = inf.complete && g.els.length >= 3 ? inf.CR.toFixed(4) : (inf.complete ? '0' : '');
+    const conf = new Set(inf.conf.map(([a,b]) => a+'|'+b));
+    if (g.els.length >= 3){
+      const r = st.rank[g.id] || [];
+      rows.push([...base,'排序',g.level,g.id,g.title,'','','','','','','','',cr,'', r.map(x => x || '?').join(' ≥ ')]);
+    }
+    g.pairs.forEach(([i,j], p) => {
+      const a = g.els[i], b = g.els[j], key = a.id+'|'+b.id, k = st.ans[g.id]?.[key];
+      rows.push([...base,'成對比較',g.level,g.id,g.title,p+1,a.id,a.name,b.id,b.name,
+        k == null ? '' : SCALE[k].lab, k == null ? '' : SCALE[k].frac, k == null ? '' : SCALE[k].v.toFixed(4),
+        cr, conf.has(key) ? '是' : '', '']);
+    });
+  });
+  rows.push([...base,'意見','','','','','','','','','','','','','', st.comment]);
+  return rows;
+}
+const csvName = () => `AHP問卷_${safeName()}_${stamp()}.csv`;
+function exportCsv(){
+  if (!preflight('下載 CSV')) return;
+  const rows = buildRows();
+  const csv = '﻿' + rows.map(r => r.map(v => { v = v == null ? '' : String(v); return /[",\r\n]/.test(v) ? '"' + v.replace(/"/g,'""') + '"' : v; }).join(',')).join('\r\n');
+  const url = URL.createObjectURL(new Blob([csv], {type:'text/csv;charset=utf-8'}));
+  const a = document.createElement('a'); a.href = url; a.download = csvName();
+  document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(url), 4000);
+}
+
+/* ---------- 線上送出（Google Apps Script） ---------- */
+const fmtTime = iso => new Date(iso).toLocaleString('zh-TW', {hour12:false});
+function showSent(){
+  const btn = $('#btnSend'), msg = $('#sendMsg'); if (!btn || !st.sentAt) return;
+  btn.disabled = false; btn.textContent = '已送出 ✓（再次送出可更新）';
+  msg.className = 'send-msg ok';
+  msg.innerHTML = `✓ 已於 ${esc(fmtTime(st.sentAt))} 送出成功，研究者已收到您的填答。衷心感謝您的協助！如需留存，可按下方「輸出 PDF」。`;
+}
+async function submitOnline(){
+  if (st.sentAt && !confirm(`您已於 ${fmtTime(st.sentAt)} 送出過。\n要以目前的內容再送出一次（更新版本）嗎？`)) return;
+  if (!preflight('送出問卷')) return;
+  const btn = $('#btnSend'), msg = $('#sendMsg'), s = status();
+  btn.disabled = true; btn.textContent = '送出中…';
+  msg.className = 'send-msg'; msg.textContent = '資料傳送中，請勿關閉頁面…';
+  const payload = {
+    version: S.version, rid: st.rid, submittedAt: st.submitted, info: st.info, comment: st.comment,
+    summary: {done: s.done, total: TOTAL,
+      cr: Object.fromEntries(GROUPS.map(g => { const i = groupInfo(g); return [g.id, i.complete ? +(i.CR || 0).toFixed(4) : null]; }))},
+    rows: buildRows(), filename: csvName()
+  };
+  try {
+    // 以 text/plain 傳送（不觸發 CORS 預檢），Apps Script 端以 JSON.parse 讀取
+    const res = await fetch(S.submitUrl, {method:'POST', body: JSON.stringify(payload)});
+    const j = await res.json();
+    if (!j.ok) throw new Error(j.error || '伺服器回應錯誤');
+    st.sentAt = new Date().toISOString(); save(); showSent();
+  } catch (e) {
+    btn.disabled = false; btn.textContent = '送出問卷';
+    msg.className = 'send-msg bad';
+    msg.innerHTML = `送出失敗（${esc(e.message)}）。請確認網路連線後再試一次；若仍失敗，請改用下方「下載 CSV」與「輸出 PDF」，以 E-mail 寄至 ${esc(S.researcher.email)}。`;
+  }
+}
+function exportPdf(){
+  if (!preflight('輸出 PDF')) return;
+  const t = document.title; document.title = `AHP問卷_${safeName()}_${stamp()}`;
+  $('#f-date').textContent = rocDate(new Date());
+  setTimeout(() => { window.print(); setTimeout(() => document.title = t, 800); }, 50);
+}
+
+render();
+</script>
+</body>
+</html>
