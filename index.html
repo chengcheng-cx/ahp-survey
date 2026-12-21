@@ -11,6 +11,7 @@
   --head:#e3e3e1; --mid:#efefed; --hover:#f3f1ea;
   --ok:#2f6f45; --ok-bg:#e8f2eb; --warn:#8a5a00; --warn-bg:#fff3d4; --bad:#9b2c2c; --bad-bg:#fbe9e7;
   --accent:#23395d;
+  --l-c:#2f6db5; --l-bg:#edf3fb; --l-on:#c6dbf6; --r-c:#b85f17; --r-bg:#fdf3ea; --r-on:#f7d2ae; --fade:#f7f7f5;
   --serif:"Times New Roman","Noto Serif TC","PMingLiU","新細明體","Songti TC",serif;
   --kai:"DFKai-SB","BiauKai","標楷體","Kaiti TC","Noto Serif TC",serif;
   --sans:"Microsoft JhengHei","PingFang TC","Noto Sans TC",system-ui,sans-serif;
@@ -144,7 +145,20 @@ table.cmp td.sc input:focus-visible + .mk{outline:2px solid var(--accent);outlin
 .mk{font-family:Arial,sans-serif;font-weight:700;font-size:18px;color:transparent;width:24px;height:24px;line-height:24px;border-radius:50%}
 table.cmp td.sc label:hover .mk{color:#c9c6bc}
 table.cmp td.sc input:checked + .mk{color:#fff;background:var(--ink)}
-table.cmp tr.conf td.right,table.cmp tr.conf td.sc{background:var(--warn-bg)}
+table.cmp th.hd-L{background:var(--l-on);color:var(--l-c)}
+table.cmp th.hd-R{background:var(--r-on);color:var(--r-c)}
+table.cmp th.sc.L,table.cmp td.sc.L{background:var(--l-bg)}
+table.cmp th.sc.R,table.cmp td.sc.R{background:var(--r-bg)}
+table.cmp td.nm.left{box-shadow:inset 5px 0 0 var(--l-c)}
+table.cmp td.nm.right{box-shadow:inset -5px 0 0 var(--r-c)}
+table.cmp tr.sg-l td.sc.L{background:var(--l-on)}
+table.cmp tr.sg-r td.sc.R{background:var(--r-on)}
+table.cmp tr.sg-l td.sc.R,table.cmp tr.sg-r td.sc.L{background:var(--fade)}
+table.cmp tr.sg-l td.sc.R .mk,table.cmp tr.sg-r td.sc.L .mk{opacity:.55}
+table.cmp td.sc input:checked + .mk{opacity:1!important}
+table.cmp tr.conf td.sc,table.cmp tr.conf td.right{background:var(--warn-bg)!important}
+.sg-note{font-family:var(--sans);font-size:13px;color:var(--ink-2);margin:2px 0 6px;line-height:1.6}
+.sg-note .kL{color:var(--l-c);font-weight:700}.sg-note .kR{color:var(--r-c);font-weight:700}
 table.cmp tr.todo-flash td{animation:flash 1.4s ease}
 @keyframes flash{0%,40%{background:#ffe7a3}100%{background:inherit}}
 @media (max-width:620px){
@@ -228,11 +242,13 @@ table.cmp tr.todo-flash td{animation:flash 1.4s ease}
    v0.6（2026-12-21）：依 FDM 12 份、門檻比例 100%（門檻 7.00）保留 20 題（R1 7／R2 5／R3 5／R4 3，每構面 ≦ 7 題）；
    相對 v0.5 刪除 R1.4.1、R1.4.2、R2.1.1、R2.4.2、R3.3.1、R3.3.2、R4.1.1、R4.1.3、R4.3.3（Gi 6.76–6.96）。題目文字與 v0.3 相同。
    v0.7（2026-12-21）：題目同 v0.6（20 題）；第一章「填答範例」新增排序示範（範例一）與三列成對比較示範（範例二），兩者方向一致、範例 CR = 0.056。
+   v0.8（2026-12-21）：題目同 v0.6／v0.7；成對比較表左半邊（左邊較重要）藍色、右半邊（右邊較重要）橘色；
+   完成排序後，每列依排序較重要的一側加深顏色、另一側淡化（仍可勾選），範例二同步示範。
    （v0.5：門檻 95%、6.65、29 題；v0.4：FDM 9 份、6.54、27 題。）
    題號以字串 id 為準，CSV 也以 id 記錄。
    ========================================================================= */
 const S = {
-  version: 'AHP-v0.7-20261221',
+  version: 'AHP-v0.8-20261221',
   org: '國立臺灣科技大學 建築系研究所',
   title: '集合住宅之韌性指標評估',
   subtitle: '層級分析法（AHP）專家問卷',
@@ -373,6 +389,12 @@ function rankPos(g){
   if (!r || r.length !== g.els.length || r.some(x => !x) || new Set(r).size !== r.length) return null;
   return Object.fromEntries(r.map((id,p) => [id,p]));
 }
+function partialPos(g){
+  const r = st.rank[g.id] || [], c = {}, pos = {};
+  r.forEach(x => { if (x) c[x] = (c[x]||0) + 1; });
+  r.forEach((x,p) => { if (x && c[x] === 1) pos[x] = p; });
+  return pos;
+}
 function conflicts(g){
   const pos = rankPos(g); if (!pos) return [];
   const out = [];
@@ -393,6 +415,9 @@ function groupInfo(g){
 
 /* ---------- render helpers ---------- */
 const lab = e => `<span class="id">${esc(e.id)}</span>${esc(e.name)}`;
+const scCls = k => 'sc' + (k===4 ? ' mid' : k<4 ? ' L' : ' R');
+const cmpHead = () => `<thead><tr><th colspan="5" class="hd-L">◀ 左邊重要</th><th class="mid"></th><th colspan="5" class="hd-R">右邊重要 ▶</th></tr><tr><th>評估項目</th>${SCALE.map((s,k)=>`<th class="${scCls(k)}"><span class="vt">${WORDS[k]}</span><span class="ratio">${s.lab}</span></th>`).join('')}<th>評估項目</th></tr></thead>`;
+const SG_NOTE = `<p class="sg-note"><span class="kL">藍色左半邊</span>＝左邊項目較重要；<span class="kR">橘色右半邊</span>＝右邊項目較重要。完成上方排序後，每列依您的排序<b>較重要的一側會加深顏色</b>，請在加深的一側勾選；若兩者同等重要，請勾中間「1:1」。</p>`;
 function rankBlock(g){
   if (g.els.length < 3) return '';
   const r = st.rank[g.id] || [];
@@ -407,11 +432,9 @@ function rankBlock(g){
 function cmpTable(g){
   if (g.els.length < 2) return `<p class="note">本項僅含單一題目（${esc(g.els[0].id)} ${esc(g.els[0].name)}），不進行成對比較。</p>`;
   const n = g.els.length;
-  let h = `<div class="tbl-wrap"><table class="cmp" data-gid="${esc(g.id)}">
+  let h = `${n >= 3 ? SG_NOTE : ''}<div class="tbl-wrap"><table class="cmp" data-gid="${esc(g.id)}">
     <colgroup><col class="c-nm">${'<col class="c-sc">'.repeat(9)}<col class="c-nm"></colgroup>
-    <thead><tr><th colspan="5">左邊重要</th><th class="mid"></th><th colspan="5">右邊重要</th></tr><tr><th>評估項目</th>`;
-  SCALE.forEach((s,k) => h += `<th class="sc${k===4?' mid':''}"><span class="vt">${WORDS[k]}</span><span class="ratio">${s.lab}</span></th>`);
-  h += `<th>評估項目</th></tr></thead><tbody>`;
+    ${cmpHead()}<tbody>`;
   g.pairs.forEach(([i,j]) => {
     const a = g.els[i], b = g.els[j], key = a.id+'|'+b.id, cur = st.ans[g.id]?.[key];
     h += `<tr data-key="${esc(key)}">`;
@@ -420,7 +443,7 @@ function cmpTable(g){
       const tip = k===4 ? `${a.id} ${a.name} 與 ${b.id} ${b.name} 同等重要（1:1）`
                : k<4 ? `${a.id} ${a.name} 比 ${b.id} ${b.name} ${WORDS[k]}（${s.lab}）`
                      : `${b.id} ${b.name} 比 ${a.id} ${a.name} ${WORDS[k]}（${s.lab}）`;
-      h += `<td class="sc${k===4?' mid':''}"><label title="${esc(tip)}"><input type="radio" name="${esc(g.id+'__'+key)}" value="${k}" data-g="${esc(g.id)}" data-key="${esc(key)}"${cur===k?' checked':''} aria-label="${esc(tip)}"><span class="mk">V</span></label></td>`;
+      h += `<td class="${scCls(k)}"><label title="${esc(tip)}"><input type="radio" name="${esc(g.id+'__'+key)}" value="${k}" data-g="${esc(g.id)}" data-key="${esc(key)}"${cur===k?' checked':''} aria-label="${esc(tip)}"><span class="mk">V</span></label></td>`;
     });
     h += `<td class="nm right">${lab(b)}</td></tr>`;
   });
@@ -457,7 +480,7 @@ function render(){
     <h3>二、填答方式</h3>
     <div class="box"><ol>
       <li><b>先排序：</b>每組項目若有三項以上，請先依您認為的重要程度，由重要至次要選出代號。</li>
-      <li><b>再勾選：</b>依排序結果逐列比較左右兩項；左邊較重要就勾左半邊，右邊較重要就勾右半邊，兩者相同則勾中間「1:1」。每列只能勾一格。</li>
+      <li><b>再勾選：</b>依排序結果逐列比較左右兩項；左邊較重要就勾<span style="color:var(--l-c);font-weight:700">藍色左半邊</span>，右邊較重要就勾<span style="color:var(--r-c);font-weight:700">橘色右半邊</span>，兩者相同則勾中間「1:1」。完成排序後，系統會把每列應勾選的一側加深顏色。每列只能勾一格。</li>
       <li><b>一致性：</b>若您認為 A 比 B 重要、B 又比 C 重要，則 A 應比 C 更重要。每組比較完成後，系統會自動計算一致性比率（CR），CR ≦ 0.10 表示判斷前後一致；若超過，畫面會提示最可能需要調整的一列，建議回頭檢查。</li>
       <li><b>自動儲存：</b>填答內容會暫存在本機瀏覽器，中途關閉後以同一瀏覽器再次開啟本檔即可接續。</li>
       <li><b>回傳：</b>${S.submitUrl
@@ -470,15 +493,15 @@ function render(){
     <p><span class="ex-tag">範例一</span><b>先排序。</b>若您認為重要程度為「房屋價格 ＞ 通勤便利 ＞ 學區品質」，則由左至右依序選入 B、A、C：</p>
     <div class="rank ex" aria-label="排序範例"><span class="rk-box">B 房屋價格</span><span class="ge">≥</span><span class="rk-box">A 通勤便利</span><span class="ge">≥</span><span class="rk-box">C 學區品質</span><span class="rk-tail">，依序由重要至次要填入編號</span></div>
     <p class="small muted">實際填答時，每個空格為下拉選單；同一代號不能重複選取。</p>
-    <p><span class="ex-tag">範例二</span><b>再依排序勾選。</b>每一列的左右兩項位置固定，請依範例一的排序判斷哪一邊較重要：</p>
+    <p><span class="ex-tag">範例二</span><b>再依排序勾選。</b>每一列的左右兩項位置固定，請依範例一的排序判斷哪一邊較重要。排序完成後，表格會把每列較重要的一側<b>加深顏色</b>（左邊較重要為深藍、右邊較重要為深橘），另一側淡化：</p>
     <ul class="small" style="margin:4px 0 8px 1.2em">
       <li>第 1 列：右邊「房屋價格」比左邊「通勤便利」頗為重要 → 勾右半邊「1:5」。</li>
       <li>第 2 列：左邊「通勤便利」比右邊「學區品質」稍為重要 → 勾左半邊「3:1」。</li>
       <li>第 3 列：左邊「房屋價格」比右邊「學區品質」極為重要 → 勾左半邊「7:1」。</li>
     </ul>
     <div class="tbl-wrap"><table class="cmp"><colgroup><col class="c-nm">${'<col class="c-sc">'.repeat(9)}<col class="c-nm"></colgroup>
-      <thead><tr><th colspan="5">左邊重要</th><th class="mid"></th><th colspan="5">右邊重要</th></tr><tr><th>評估項目</th>${SCALE.map((s,k)=>`<th class="sc${k===4?' mid':''}"><span class="vt">${WORDS[k]}</span><span class="ratio">${s.lab}</span></th>`).join('')}<th>評估項目</th></tr></thead>
-      <tbody>${[["通勤便利","房屋價格",6],["通勤便利","學區品質",3],["房屋價格","學區品質",1]].map(([l,r,c])=>`<tr><td class="nm">${l}</td>${SCALE.map((s,k)=>`<td class="sc${k===4?' mid':''}"><label><input type="radio" disabled${k===c?' checked':''}><span class="mk">V</span></label></td>`).join('')}<td class="nm">${r}</td></tr>`).join('')}</tbody></table></div>
+      ${cmpHead()}
+      <tbody>${[["通勤便利","房屋價格",6,'sg-r'],["通勤便利","學區品質",3,'sg-l'],["房屋價格","學區品質",1,'sg-l']].map(([l,r,c,sg])=>`<tr class="${sg}"><td class="nm left">${l}</td>${SCALE.map((s,k)=>`<td class="${scCls(k)}"><label><input type="radio" disabled${k===c?' checked':''}><span class="mk">V</span></label></td>`).join('')}<td class="nm right">${r}</td></tr>`).join('')}</tbody></table></div>
     <p class="small muted">勾選方向須與排序一致：若排序 B ≥ A，卻在第 1 列勾左半邊（通勤便利較重要），該列會以黃底提示。本範例之一致性比率 CR = 0.056（≦ 0.10）。</p>
     <div class="pfoot">第一章</div>
   </section>`);
@@ -599,6 +622,11 @@ function updateGroup(g){
   const box = $(sel('data-gstat', g.id)), inf = groupInfo(g);
   const confKeys = new Set(inf.conf.map(([a,b]) => a+'|'+b));
   $$('tbody tr', tbl).forEach(tr => tr.classList.toggle('conf', confKeys.has(tr.dataset.key)));
+  const pp = partialPos(g);
+  $$('tbody tr', tbl).forEach(tr => {
+    const [a,b] = tr.dataset.key.split('|'), ok = g.els.length >= 3 && pp[a] != null && pp[b] != null;
+    tr.classList.toggle('sg-l', ok && pp[a] < pp[b]); tr.classList.toggle('sg-r', ok && pp[a] > pp[b]);
+  });
   let cls = '', msg;
   if (!inf.complete) msg = `已填 <b>${inf.done} / ${inf.total}</b> 列`;
   else if (g.els.length < 3) { cls = 'ok'; msg = '✓ 已完成'; }
