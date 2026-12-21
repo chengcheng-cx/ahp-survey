@@ -157,6 +157,11 @@ table.cmp tr.sg-l td.sc.R,table.cmp tr.sg-r td.sc.L{background:var(--fade)}
 table.cmp tr.sg-l td.sc.R .mk,table.cmp tr.sg-r td.sc.L .mk{opacity:.55}
 table.cmp td.sc input:checked + .mk{opacity:1!important}
 table.cmp tr.conf td.sc,table.cmp tr.conf td.right{background:var(--warn-bg)!important}
+table.cmp td.sc.hint label{outline:2px dashed #3d3d39;outline-offset:-5px}
+table.cmp td.sc.hint label:after{content:"建議";position:absolute;bottom:1px;left:0;right:0;font-family:var(--sans);font-size:9.5px;color:#3d3d39;line-height:1}
+.fixbtn{font-family:var(--sans);font-size:12.5px;margin-left:6px;padding:2px 10px;border:1px solid var(--warn);background:#fff;color:var(--warn);border-radius:4px;cursor:pointer}
+.fixbtn:hover{background:var(--warn);color:#fff}
+@media print{table.cmp td.sc.hint label{outline:none}table.cmp td.sc.hint label:after{content:none}.fixbtn{display:none}}
 .sg-note{font-family:var(--sans);font-size:13px;color:var(--ink-2);margin:2px 0 6px;line-height:1.6}
 .sg-note .kL{color:var(--l-c);font-weight:700}.sg-note .kR{color:var(--r-c);font-weight:700}
 table.cmp tr.todo-flash td{animation:flash 1.4s ease}
@@ -244,11 +249,13 @@ table.cmp tr.todo-flash td{animation:flash 1.4s ease}
    v0.7（2026-12-21）：題目同 v0.6（20 題）；第一章「填答範例」新增排序示範（範例一）與三列成對比較示範（範例二），兩者方向一致、範例 CR = 0.056。
    v0.8（2026-12-21）：題目同 v0.6／v0.7；成對比較表左半邊（左邊較重要）藍色、右半邊（右邊較重要）橘色；
    完成排序後，每列依排序較重要的一側加深顏色、另一側淡化（仍可勾選），範例二同步示範。
+   v0.9（2026-12-21）：題目同 v0.6–v0.8；一致性引導：依填答者已填之其他列推算本列建議位置（虛線框，僅供參考），
+   CR 超過 0.10 時提出「改一列即可降低 CR」之具體建議並可一鍵套用（仍由填答者決定）。
    （v0.5：門檻 95%、6.65、29 題；v0.4：FDM 9 份、6.54、27 題。）
    題號以字串 id 為準，CSV 也以 id 記錄。
    ========================================================================= */
 const S = {
-  version: 'AHP-v0.8-20261221',
+  version: 'AHP-v0.9-20261221',
   org: '國立臺灣科技大學 建築系研究所',
   title: '集合住宅之韌性指標評估',
   subtitle: '層級分析法（AHP）專家問卷',
@@ -395,6 +402,48 @@ function partialPos(g){
   r.forEach((x,p) => { if (x && c[x] === 1) pos[x] = p; });
   return pos;
 }
+function ansVal(g, x, y){
+  if (x === y) return 1;
+  const [i,j] = x < y ? [x,y] : [y,x];
+  const k = st.ans[g.id]?.[g.els[i].id+'|'+g.els[j].id];
+  if (k == null) return null;
+  return x < y ? SCALE[k].v : 1/SCALE[k].v;
+}
+function nearestIdx(v){
+  let best = 4, bd = Infinity;
+  SCALE.forEach((s,k) => { const d = Math.abs(Math.log(s.v) - Math.log(v)); if (d < bd - 1e-9){ bd = d; best = k; } });
+  return best;
+}
+function implied(g, i, j){
+  const logs = [];
+  for (let k=0;k<g.els.length;k++){
+    if (k===i || k===j) continue;
+    const a = ansVal(g,i,k), b = ansVal(g,k,j);
+    if (a != null && b != null) logs.push(Math.log(a*b));
+  }
+  if (!logs.length) return null;
+  const v = Math.exp(logs.reduce((s,x)=>s+x,0)/logs.length);
+  return nearestIdx(Math.min(9, Math.max(1/9, v)));
+}
+function bestFix(g){
+  const A = matrix(g); if (!A) return null;
+  const pos = rankPos(g); let best = null;
+  g.pairs.forEach(([i,j]) => {
+    const a = g.els[i].id, b = g.els[j].id, cur = st.ans[g.id][a+'|'+b];
+    for (let k=0;k<SCALE.length;k++){
+      if (k === cur) continue;
+      if (pos && ((pos[a] < pos[b] && k > 4) || (pos[a] > pos[b] && k < 4))) continue;
+      const B = A.map(r => r.slice()); B[i][j] = SCALE[k].v; B[j][i] = 1/SCALE[k].v;
+      const cr = ahp(B).CR, ok = cr <= 0.1, step = Math.abs(k - cur);
+      const better = !best || (ok && !best.ok) || (ok === best.ok && (ok ? (step < best.step || (step === best.step && cr < best.cr)) : cr < best.cr));
+      if (better) best = {i, j, key:a+'|'+b, from:cur, to:k, cr, ok, step};
+    }
+  });
+  return best;
+}
+const judg = (g,i,j,k) => k===4 ? `「${esc(g.els[i].id)}」與「${esc(g.els[j].id)}」同等重要（1:1）`
+  : k<4 ? `「${esc(g.els[i].id)}」比「${esc(g.els[j].id)}」${WORDS[k]}（${SCALE[k].lab}）`
+        : `「${esc(g.els[j].id)}」比「${esc(g.els[i].id)}」${WORDS[k]}（${SCALE[k].lab}）`;
 function conflicts(g){
   const pos = rankPos(g); if (!pos) return [];
   const out = [];
@@ -417,7 +466,7 @@ function groupInfo(g){
 const lab = e => `<span class="id">${esc(e.id)}</span>${esc(e.name)}`;
 const scCls = k => 'sc' + (k===4 ? ' mid' : k<4 ? ' L' : ' R');
 const cmpHead = () => `<thead><tr><th colspan="5" class="hd-L">◀ 左邊重要</th><th class="mid"></th><th colspan="5" class="hd-R">右邊重要 ▶</th></tr><tr><th>評估項目</th>${SCALE.map((s,k)=>`<th class="${scCls(k)}"><span class="vt">${WORDS[k]}</span><span class="ratio">${s.lab}</span></th>`).join('')}<th>評估項目</th></tr></thead>`;
-const SG_NOTE = `<p class="sg-note"><span class="kL">藍色左半邊</span>＝左邊項目較重要；<span class="kR">橘色右半邊</span>＝右邊項目較重要。完成上方排序後，每列依您的排序<b>較重要的一側會加深顏色</b>，請在加深的一側勾選；若兩者同等重要，請勾中間「1:1」。</p>`;
+const SG_NOTE = `<p class="sg-note"><span class="kL">藍色左半邊</span>＝左邊項目較重要；<span class="kR">橘色右半邊</span>＝右邊項目較重要。完成上方排序後，每列依您的排序<b>較重要的一側會加深顏色</b>，請在加深的一側勾選；若兩者同等重要，請勾中間「1:1」。<br><b>虛線框「建議」</b>＝依您在本表已填的其他各列推算出的相對一致位置，僅供參考，請依您的專業判斷勾選；照建議或相近位置勾選，一致性比率（CR）較容易一次達標。</p>`;
 function rankBlock(g){
   if (g.els.length < 3) return '';
   const r = st.rank[g.id] || [];
@@ -481,7 +530,7 @@ function render(){
     <div class="box"><ol>
       <li><b>先排序：</b>每組項目若有三項以上，請先依您認為的重要程度，由重要至次要選出代號。</li>
       <li><b>再勾選：</b>依排序結果逐列比較左右兩項；左邊較重要就勾<span style="color:var(--l-c);font-weight:700">藍色左半邊</span>，右邊較重要就勾<span style="color:var(--r-c);font-weight:700">橘色右半邊</span>，兩者相同則勾中間「1:1」。完成排序後，系統會把每列應勾選的一側加深顏色。每列只能勾一格。</li>
-      <li><b>一致性：</b>若您認為 A 比 B 重要、B 又比 C 重要，則 A 應比 C 更重要。每組比較完成後，系統會自動計算一致性比率（CR），CR ≦ 0.10 表示判斷前後一致；若超過，畫面會提示最可能需要調整的一列，建議回頭檢查。</li>
+      <li><b>一致性：</b>若您認為 A 比 B 重要、B 又比 C 重要，則 A 應比 C 更重要。為協助判斷前後一致：<br>（1）每列會以<b>虛線框「建議」</b>標出依您已填其他列推算的位置（僅供參考）；建議先填完每張表最上方幾列（第一個項目與其他各項的比較），下方各列即會出現建議。<br>（2）每組比較完成後系統自動計算一致性比率（CR），CR ≦ 0.10 表示判斷前後一致；若超過，畫面會指出<b>只要修改哪一列、改為多少</b>即可降低 CR，並提供「套用此建議」按鈕，是否採用由您決定。</li>
       <li><b>自動儲存：</b>填答內容會暫存在本機瀏覽器，中途關閉後以同一瀏覽器再次開啟本檔即可接續。</li>
       <li><b>回傳：</b>${S.submitUrl
         ? `全部填答完成後，請至第四章按「送出問卷」，資料即會直接傳送給研究者。`
@@ -622,6 +671,16 @@ function updateGroup(g){
   const box = $(sel('data-gstat', g.id)), inf = groupInfo(g);
   const confKeys = new Set(inf.conf.map(([a,b]) => a+'|'+b));
   $$('tbody tr', tbl).forEach(tr => tr.classList.toggle('conf', confKeys.has(tr.dataset.key)));
+  const idx = Object.fromEntries(g.els.map((e,p) => [e.id,p]));
+  $$('tbody tr', tbl).forEach(tr => {
+    const [a,b] = tr.dataset.key.split('|'), cur = st.ans[g.id]?.[tr.dataset.key];
+    const hi = g.els.length >= 3 ? implied(g, idx[a], idx[b]) : null;
+    const show = hi != null && (cur == null || Math.abs(cur - hi) >= 2);
+    $$('td.sc', tr).forEach((td,k) => {
+      const on = show && k === hi, l = $('label', td), base = $('input', td).getAttribute('aria-label');
+      td.classList.toggle('hint', on); l.title = on ? '建議（依您已填其他列推算，僅供參考）：' + base : base;
+    });
+  });
   const pp = partialPos(g);
   $$('tbody tr', tbl).forEach(tr => {
     const [a,b] = tr.dataset.key.split('|'), ok = g.els.length >= 3 && pp[a] != null && pp[b] != null;
@@ -632,8 +691,9 @@ function updateGroup(g){
   else if (g.els.length < 3) { cls = 'ok'; msg = '✓ 已完成'; }
   else if (inf.CR <= 0.1) { cls = 'ok'; msg = `✓ 已完成　一致性比率 CR = <b>${inf.CR.toFixed(3)}</b>（≦ 0.10，判斷一致）`; }
   else {
-    cls = 'warn'; const [i,j] = inf.worst;
-    msg = `⚠ 一致性比率 CR = <b>${inf.CR.toFixed(3)}</b>，超過 0.10。與其他判斷最不一致的是「${esc(g.els[i].id)} ${esc(g.els[i].name)}　vs　${esc(g.els[j].id)} ${esc(g.els[j].name)}」，建議優先檢查該列。`;
+    cls = 'warn'; const fx = bestFix(g);
+    if (fx) msg = `⚠ 一致性比率 CR = <b>${inf.CR.toFixed(3)}</b>，超過 0.10。<br>建議修改「${esc(g.els[fx.i].id)} ${esc(g.els[fx.i].name)}　vs　${esc(g.els[fx.j].id)} ${esc(g.els[fx.j].name)}」：由 ${judg(g,fx.i,fx.j,fx.from)} 改為 <b>${judg(g,fx.i,fx.j,fx.to)}</b>，CR 可降為 <b>${fx.cr.toFixed(3)}</b>${fx.ok ? '（達標）' : '（仍高於 0.10，套用後會再提出下一項建議）'}。<button type="button" class="fixbtn" data-fix="${esc(g.id)}" data-key="${esc(fx.key)}" data-k="${fx.to}">套用此建議</button>　<a href="#" data-goto-row="${esc(g.id)}|${esc(fx.key)}">查看該列</a>`;
+    else { const [i,j] = inf.worst; msg = `⚠ 一致性比率 CR = <b>${inf.CR.toFixed(3)}</b>，超過 0.10。與其他判斷最不一致的是「${esc(g.els[i].id)} ${esc(g.els[i].name)}　vs　${esc(g.els[j].id)} ${esc(g.els[j].name)}」，建議優先檢查該列。`; }
   }
   if (inf.conf.length) { if (cls !== 'warn') cls = 'warn';
     msg += `<br>⚠ 黃底列的勾選方向與您上方的排序相反：${inf.conf.map(([a,b])=>`${esc(a)} vs ${esc(b)}`).join('、')}。請確認排序或勾選。`; }
@@ -715,7 +775,21 @@ document.addEventListener('input', e => {
   else return;
   updateProgress(); save();
 });
+function flashRow(gid, key){
+  const tr = $('table.cmp' + sel('data-gid', gid) + ' tr' + sel('data-key', key)); if (!tr) return;
+  tr.scrollIntoView({behavior:'smooth', block:'center'});
+  tr.classList.remove('todo-flash'); void tr.offsetWidth; tr.classList.add('todo-flash');
+}
 document.addEventListener('click', e => {
+  const fb = e.target.closest('[data-fix]');
+  if (fb){
+    const g = GMAP[fb.dataset.fix], key = fb.dataset.key, k = +fb.dataset.k;
+    (st.ans[g.id] ||= {})[key] = k;
+    const r = $('input[type=radio]' + sel('data-g', g.id) + sel('data-key', key) + '[value="' + k + '"]'); if (r) r.checked = true;
+    updateGroup(g); updateProgress(); save(); flashRow(g.id, key); return;
+  }
+  const gr = e.target.closest('[data-goto-row]');
+  if (gr){ e.preventDefault(); const [gid, ...rest] = gr.dataset.gotoRow.split('|'); flashRow(gid, rest.join('|')); return; }
   const a = e.target.closest('[data-goto]');
   if (a){ e.preventDefault(); gotoGroup(a.dataset.goto); return; }
   const id = e.target.id;
