@@ -165,6 +165,7 @@ table.cmp tr.todo-flash td{animation:flash 1.4s ease}
 .note{font-size:14.5px;color:var(--ink-2);border-left:3px solid var(--rule-soft);padding:2px 10px}
 .box{border:1px solid var(--rule-soft);background:#fafaf8;padding:12px 16px;margin:10px 0 14px;font-size:15px}
 .box ol,.box ul{margin:4px 0 0;padding-left:1.4em}
+.rank.ex .rk-box{display:inline-block;border:1px solid #9a9890;background:#fff;padding:3px 8px;border-radius:3px;font-size:14.5px}
 .ex-tag{display:inline-block;font-family:var(--sans);font-size:12px;border:1px solid var(--ink-3);color:var(--ink-3);padding:0 6px;border-radius:3px;margin-right:6px;vertical-align:2px}
 
 /* finish */
@@ -226,11 +227,12 @@ table.cmp tr.todo-flash td{animation:flash 1.4s ease}
    問卷設定：FDM 結果確定後，只需修改這一段（刪題、改名、改說明）即可。
    v0.6（2026-12-21）：依 FDM 12 份、門檻比例 100%（門檻 7.00）保留 20 題（R1 7／R2 5／R3 5／R4 3，每構面 ≦ 7 題）；
    相對 v0.5 刪除 R1.4.1、R1.4.2、R2.1.1、R2.4.2、R3.3.1、R3.3.2、R4.1.1、R4.1.3、R4.3.3（Gi 6.76–6.96）。題目文字與 v0.3 相同。
+   v0.7（2026-12-21）：題目同 v0.6（20 題）；第一章「填答範例」新增排序示範（範例一）與三列成對比較示範（範例二），兩者方向一致、範例 CR = 0.056。
    （v0.5：門檻 95%、6.65、29 題；v0.4：FDM 9 份、6.54、27 題。）
    題號以字串 id 為準，CSV 也以 id 記錄。
    ========================================================================= */
 const S = {
-  version: 'AHP-v0.6-20261221',
+  version: 'AHP-v0.7-20261221',
   org: '國立臺灣科技大學 建築系研究所',
   title: '集合住宅之韌性指標評估',
   subtitle: '層級分析法（AHP）專家問卷',
@@ -464,10 +466,20 @@ function render(){
     </ol></div>
 
     <h3>三、填答範例</h3>
-    <p><span class="ex-tag">範例</span>以選購住宅為例，比較「通勤便利」與「房屋價格」。若您認為<b>右邊的「房屋價格」比左邊的「通勤便利」頗為重要</b>，則在右半邊「頗為重要 1:5」勾選 V：</p>
+    <p class="lead">以選購住宅為例，假設要比較 A 通勤便利、B 房屋價格、C 學區品質三個項目。</p>
+    <p><span class="ex-tag">範例一</span><b>先排序。</b>若您認為重要程度為「房屋價格 ＞ 通勤便利 ＞ 學區品質」，則由左至右依序選入 B、A、C：</p>
+    <div class="rank ex" aria-label="排序範例"><span class="rk-box">B 房屋價格</span><span class="ge">≥</span><span class="rk-box">A 通勤便利</span><span class="ge">≥</span><span class="rk-box">C 學區品質</span><span class="rk-tail">，依序由重要至次要填入編號</span></div>
+    <p class="small muted">實際填答時，每個空格為下拉選單；同一代號不能重複選取。</p>
+    <p><span class="ex-tag">範例二</span><b>再依排序勾選。</b>每一列的左右兩項位置固定，請依範例一的排序判斷哪一邊較重要：</p>
+    <ul class="small" style="margin:4px 0 8px 1.2em">
+      <li>第 1 列：右邊「房屋價格」比左邊「通勤便利」頗為重要 → 勾右半邊「1:5」。</li>
+      <li>第 2 列：左邊「通勤便利」比右邊「學區品質」稍為重要 → 勾左半邊「3:1」。</li>
+      <li>第 3 列：左邊「房屋價格」比右邊「學區品質」極為重要 → 勾左半邊「7:1」。</li>
+    </ul>
     <div class="tbl-wrap"><table class="cmp"><colgroup><col class="c-nm">${'<col class="c-sc">'.repeat(9)}<col class="c-nm"></colgroup>
       <thead><tr><th colspan="5">左邊重要</th><th class="mid"></th><th colspan="5">右邊重要</th></tr><tr><th>評估項目</th>${SCALE.map((s,k)=>`<th class="sc${k===4?' mid':''}"><span class="vt">${WORDS[k]}</span><span class="ratio">${s.lab}</span></th>`).join('')}<th>評估項目</th></tr></thead>
-      <tbody><tr><td class="nm">通勤便利</td>${SCALE.map((s,k)=>`<td class="sc${k===4?' mid':''}"><label><input type="radio" disabled${k===6?' checked':''}><span class="mk">V</span></label></td>`).join('')}<td class="nm">房屋價格</td></tr></tbody></table></div>
+      <tbody>${[["通勤便利","房屋價格",6],["通勤便利","學區品質",3],["房屋價格","學區品質",1]].map(([l,r,c])=>`<tr><td class="nm">${l}</td>${SCALE.map((s,k)=>`<td class="sc${k===4?' mid':''}"><label><input type="radio" disabled${k===c?' checked':''}><span class="mk">V</span></label></td>`).join('')}<td class="nm">${r}</td></tr>`).join('')}</tbody></table></div>
+    <p class="small muted">勾選方向須與排序一致：若排序 B ≥ A，卻在第 1 列勾左半邊（通勤便利較重要），該列會以黃底提示。本範例之一致性比率 CR = 0.056（≦ 0.10）。</p>
     <div class="pfoot">第一章</div>
   </section>`);
 
